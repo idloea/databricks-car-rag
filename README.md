@@ -54,6 +54,52 @@ databricks bundle validate --profile <DATABRICKS_PROFILE> --target prd
 databricks bundle deploy --profile <DATABRICKS_PROFILE> --target dev
 ```
 
+## Owner manual bronze/silver/gold pipeline
+
+The ingestion job creates `owners_manual.bronze_manual_documents`,
+`owners_manual.silver_manual_pages`, and `owners_manual.gold_manual_chunks`
+in the target catalog (for example, `car_rag_dev.owners_manual`).
+
+- Bronze stores immutable PDF bytes and source metadata.
+- Silver stores page-level extracted/cleaned text and extraction warnings.
+- Gold stores retrieval-ready chunks and embeddings.
+
+The PDFs are read from `./data` in the bundle. Before running:
+
+1. Confirm that Unity Catalog, the target catalog, and compute are available.
+2. Confirm that an embedding Model Serving endpoint is available and permitted.
+3. For Managed Vector Search, also confirm the workspace/edition has a Vector
+   Search endpoint and that the endpoint and source table meet the workspace
+   requirements.
+
+Run the job with an embedding endpoint:
+
+```bash
+databricks bundle run databricks_car_rag \
+  --profile free-edition \
+  --target dev \
+  --params catalog=car_rag_dev,embedding_endpoint=<ENDPOINT_NAME>
+```
+
+The exact Databricks bundle parameter syntax for this repository should be
+verified against the installed Databricks CLI; alternatively, set the same
+arguments in the job task or run the entry point with equivalent parameters.
+
+Optional Managed Vector Search parameters are:
+
+- `--vector-search-endpoint`
+- `--vector-index-name`
+
+Optional application-managed FAISS fallback:
+
+```text
+--faiss-output-dir /Volumes/<catalog>/owners_manual/<volume>/faiss
+```
+
+Managed Vector Search availability must be verified in the workspace. The
+FAISS fallback is application-managed and is not Mosaic AI Managed Vector
+Search.
+
 The three catalogs should exist in Unity Catalog before deployed resources use
 them. They are now available as `car_rag_dev`, `car_rag_acc`, and `car_rag_prd`.
 

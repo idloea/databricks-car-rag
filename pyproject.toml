@@ -2,7 +2,11 @@
 name = "databricks-car-rag"
 version = "0.1.0"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "databricks-sdk>=0.77.0",
+    "fonttools>=4.60.0",
+    "pypdf>=6.0.0",
+]
 
 [dependency-groups]
 dev = [

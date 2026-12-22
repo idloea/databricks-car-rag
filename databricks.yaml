@@ -44,7 +44,22 @@ resources:
             parameters:
               - "--catalog"
               - "${var.catalog}"
+              - "--source-dir"
+              - "./data"
+              - "--embedding-endpoint"
+              - ""
+              - "--vector-search-endpoint"
+              - ""
+              - "--vector-index-name"
+              - ""
+              - "--faiss-output-dir"
+              - ""
       environments:
         - environment_key: default
           spec:
             environment_version: "1"
+            dependencies:
+              - "pypdf>=6.0.0"
+              - "fonttools>=4.60.0"
+              - "databricks-sdk>=0.77.0"
+              - "faiss-cpu>=1.8.0"
