@@ -28,4 +28,4 @@ def test_project_metadata_uses_python_312():
 def test_databricks_secret_detector_is_available():
     detector = load_databricks_detector()
 
-    assert detector.secret_type == "Databricks Secret"  # nosec B101, B105
+    assert detector.secret_type == "Databricks Secret"  # nosec B101, B105  # pragma: allowlist secret
