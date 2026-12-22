@@ -1,0 +1,41 @@
+[project]
+name = "databricks-car-rag"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "bandit>=1.9.4",
+    "codespell>=2.4.3",
+    "detect-secrets>=1.5.0",
+    "pre-commit>=4.6.2",
+    "pre-commit-hooks>=6.0.0",
+    "ruff>=0.17.8",
+]
+test = [
+    "coverage>=7.18.0",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.coverage.run]
+source = ["scripts"]
+omit = [
+    ".venv/*",
+    "tests/*",
+]
+
+[tool.coverage.report]
+show_missing = true
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "ANN", "D"]
+ignore = ["D203", "D213"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["ANN", "D"]

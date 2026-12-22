@@ -1,0 +1,50 @@
+bundle:
+  name: databricks-car-rag
+
+workspace:
+  host: https://dbc-f9075b16-9688.cloud.databricks.com
+
+variables:
+  catalog:
+    description: Unity Catalog catalog used by databricks-car-rag
+    default: car_rag_dev
+
+targets:
+  dev:
+    default: true
+    mode: development
+    workspace:
+      host: https://dbc-f9075b16-9688.cloud.databricks.com
+    variables:
+      catalog: car_rag_dev
+  acc:
+    mode: production
+    workspace:
+      host: https://dbc-f9075b16-9688.cloud.databricks.com
+      root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      catalog: car_rag_acc
+  prd:
+    mode: production
+    workspace:
+      host: https://dbc-f9075b16-9688.cloud.databricks.com
+      root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      catalog: car_rag_prd
+
+resources:
+  jobs:
+    databricks_car_rag:
+      name: databricks-car-rag-${bundle.target}
+      tasks:
+        - task_key: sample
+          environment_key: default
+          spark_python_task:
+            python_file: ./src/main.py
+            parameters:
+              - "--catalog"
+              - "${var.catalog}"
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "1"

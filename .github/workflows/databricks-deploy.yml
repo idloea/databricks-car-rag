@@ -1,0 +1,65 @@
+name: Deploy Databricks bundle
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/databricks-deploy.yml"
+      - "databricks.yaml"
+      - "src/**"
+  release:
+    types:
+      - published
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Target to deploy
+        required: true
+        type: choice
+        options:
+          - acc
+          - prd
+
+permissions:
+  contents: read
+
+env:
+  DATABRICKS_HOST: https://dbc-f9075b16-9688.cloud.databricks.com
+
+jobs:
+  deploy_acc:
+    if: >-
+      github.event_name == 'push' ||
+      (github.event_name == 'workflow_dispatch' && inputs.target == 'acc')
+    runs-on: ubuntu-latest
+    environment: acc
+    env:
+      DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
+      DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: databricks/setup-cli@main
+      - name: Validate bundle
+        run: databricks bundle validate --target acc
+      - name: Deploy bundle
+        run: databricks bundle deploy --target acc
+
+  deploy_prd:
+    if: >-
+      github.event_name == 'release' ||
+      (github.event_name == 'workflow_dispatch' && inputs.target == 'prd')
+    runs-on: ubuntu-latest
+    environment: prd
+    env:
+      DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
+      DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'release' && github.event.release.tag_name || github.sha }}
+      - uses: databricks/setup-cli@main
+      - name: Validate bundle
+        run: databricks bundle validate --target prd
+      - name: Deploy bundle
+        run: databricks bundle deploy --target prd
